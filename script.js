@@ -172,7 +172,9 @@ myHeaders.append("X-Auth-Token", "f2c10a07b0094c6f8ef513168bc8a364");
 
 var requestOptions = {
   method: 'GET',
-  headers: myHeaders
+  headers: myHeaders,
+  mode: 'cors',
+  redirect: 'follow'
 };
 
 // Data di oggi formato YYYY-MM-DD
