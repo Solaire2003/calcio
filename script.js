@@ -189,7 +189,7 @@ const dataFine = limiteData.toISOString().split('T')[0];
 // Timestamp
 const dataCorrente = oggi.getTime();
 
-fetch(`https://api.football-data.org/v4/matches?dateFrom=${dataInizio}&dateTo=${dataFine}`, requestOptions)
+fetch(`https://corsproxy.io/?https://api.football-data.org/v4/matches?dateFrom=${dataInizio}&dateTo=${dataFine}`, requestOptions)
   .then(response => {
     if (!response.ok) throw new Error(`Errore HTTP: ${response.status}`);
     return response.json(); 
