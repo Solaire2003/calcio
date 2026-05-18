@@ -170,13 +170,6 @@ function mostraPartite() {
 var myHeaders = new Headers();
 myHeaders.append("X-Auth-Token", "f2c10a07b0094c6f8ef513168bc8a364");
 
-var requestOptions = {
-  method: 'GET',
-  headers: myHeaders,
-  mode: 'cors',
-  redirect: 'follow'
-};
-
 // Data di oggi formato YYYY-MM-DD
 const oggi = new Date();
 const dataInizio = oggi.toISOString().split('T')[0];
@@ -189,12 +182,18 @@ const dataFine = limiteData.toISOString().split('T')[0];
 // Timestamp
 const dataCorrente = oggi.getTime();
 
-fetch(`https://api.football-data.org/v4/matches?dateFrom=${dataInizio}&dateTo=${dataFine}`, requestOptions)
+const url = `/api-calcio/v4/matches?dateFrom=${dataInizio}&dateTo=${dataFine}`;
+
+fetch(url)
   .then(response => {
     if (!response.ok) throw new Error(`Errore HTTP: ${response.status}`);
     return response.json(); 
   })
   .then(result => {
+
+    if(!result.matches) {
+          throw new Error("Dati dei match non trovati nella risposta.");
+        }
     
     const matchFuturi = result.matches.filter(match => new Date(match.utcDate).getTime() > dataCorrente);
     matchFuturi.sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
