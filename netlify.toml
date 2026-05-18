@@ -1,0 +1,6 @@
+[[redirects]]
+  from = "/api-calcio/*"
+  to = "https://api.football-data.org/:splat"
+  status = 200
+  force = true
+  headers = { X-Auth-Token = "f2c10a07b0094c6f8ef513168bc8a364" }
