@@ -1,13 +1,16 @@
 // Array delle partite
 let partite = [];
 
-// Array della schedina (Adesso salva anche la quota numerica)
+// Array della schedina
 let schedina = [];
+
+let totaleDisponibili = 0;
 
 const lista = document.getElementById('lista-scommesse');
 const contenitorePartite = document.getElementById('contenitore-partite');
+const partiteDisponibili = document.getElementById('partite-disponibili');
+const caricamento = document.getElementById('caricamento');
 const schedinaVuota = document.getElementById('schedina-vuota');
-
 const sezioneCalcolo = document.getElementById('sezione-calcolo');
 const quotaTotaleHtml = document.getElementById('quota-totale');
 const inputImporto = document.getElementById('input-importo');
@@ -90,12 +93,14 @@ function rimuoviScommessa(partita) {
 
 // CALCOLO DELLA VINCITA
 function calcolaVincita() {
-  if (schedina.length === 0) return;
+  if (schedina.length === 0) {
+    quotaTotaleHtml.innerText = "1.00";
+    vincitaPotenzialeHtml.innerText = "0.00 €";
+    return;
+  }
 
   const moltiplicatoreTotale = schedina.reduce((acc, item) => acc * item.quota, 1);
-  
   const importoPuntato = parseFloat(inputImporto.value) || 0;
-  
   const vincitaPotenziale = importoPuntato * moltiplicatoreTotale;
 
   quotaTotaleHtml.innerText = moltiplicatoreTotale.toFixed(2);
@@ -107,22 +112,49 @@ function mostraPartite() {
   contenitorePartite.innerHTML = '';
   
   if (partite.length === 0) {
-    contenitorePartite.innerHTML = `<p class="text-muted text-center py-4">Nessun match disponibile al momento.</p>`;
+    contenitorePartite.innerHTML = `<p class="text-muted text-center py-4">Nessun match in programma.</p>`;
     return;
   }
 
   partite.forEach(match => {
     const nomeCompleto = `${match.casa} - ${match.trasferta}`;
+
+    const stemmaCasa = match.casaIcona ? `<img src="${match.casaIcona}" alt="${match.casa}" class="me-2" style="width: 24px; height: 24px; object-fit: contain;">` : '⚽ ';
+    const stemmaTrasferta = match.trasfertaIcona ? `<img src="${match.trasfertaIcona}" alt="${match.trasferta}" class="ms-2" style="width: 24px; height: 24px; object-fit: contain;">` : ' ⚽';
     
     const cardHtml = `
       <div class="col-12 col-md-6 col-xl-4">
         <div class="bg-secondary p-3 rounded shadow text-center h-100 d-flex flex-column justify-content-between">
           <div>
-            <span class="badge bg-dark text-info mb-2">🗓️ ${match.data}</span>
-            <h5 class="my-2 small fw-bold">${match.casa} vs ${match.trasferta}</h5>
+            <!-- Info Match e Data -->
+            <div class="d-flex justify-content-center gap-1 mb-3">
+              <span class="badge bg-dark text-info">🗓️ ${match.data}</span>
+            </div>
+            
+            <!-- Team Casa vs Team Trasferta -->
+            <div class="d-flex align-items-center justify-content-center my-3 text-white">
+              <div class="d-flex align-items-center justify-content-end w-50 text-truncate">
+                <span class="fw-bold text-truncate" title="${match.casa}">${match.casa}</span>
+                ${stemmaCasa}
+              </div>
+              
+              <span class="mx-2 text-muted fw-bold small">VS</span>
+              
+              <div class="d-flex align-items-center justify-content-start w-50 text-truncate">
+                ${stemmaTrasferta}
+                <span class="fw-bold text-truncate" title="${match.trasferta}">${match.trasferta}</span>
+              </div>
+            </div>
+
+            <!-- Dettagli -->
+            <div class="mb-2" style="font-size: 0.8rem;">
+              <span class="text-warning d-block text-truncate">🏆 <strong>${match.serie}</strong></span>
+              <span class="text-light opacity-75 d-block text-truncate">📍 ${match.luogo}</span>
+            </div>
           </div>
+
+          <!-- Tasti Quote -->
           <div class="d-flex gap-2 mt-3">
-            <!-- NOTA: Adesso passiamo anche match.quote[*] dentro la funzione onclick -->
             <button class="btn btn-dark w-100 btn-sm btn-scommessa" data-partita="${nomeCompleto}" data-segno="1" onclick="gestisciScommessa('${nomeCompleto}', '1', ${match.quote['1']})">1<br><small class="text-info">${match.quote['1']}</small></button>
             <button class="btn btn-dark w-100 btn-sm btn-scommessa" data-partita="${nomeCompleto}" data-segno="X" onclick="gestisciScommessa('${nomeCompleto}', 'X', ${match.quote['X']})">X<br><small class="text-info">${match.quote['X']}</small></button>
             <button class="btn btn-dark w-100 btn-sm btn-scommessa" data-partita="${nomeCompleto}" data-segno="2" onclick="gestisciScommessa('${nomeCompleto}', '2', ${match.quote['2']})">2<br><small class="text-info">${match.quote['2']}</small></button>
@@ -134,7 +166,7 @@ function mostraPartite() {
   });
 }
 
-// API
+// API CONFIGURAZIONE
 var myHeaders = new Headers();
 myHeaders.append("X-Auth-Token", "f2c10a07b0094c6f8ef513168bc8a364");
 
@@ -143,33 +175,56 @@ var requestOptions = {
   headers: myHeaders
 };
 
-const oggi = new Date().toISOString().split('T')[0];
-const prossimaSettimana = new Date();
-prossimaSettimana.setDate(prossimaSettimana.getDate() + 7);
-const dataFine = prossimaSettimana.toISOString().split('T')[0];
+// Data di oggi formato YYYY-MM-DD
+const oggi = new Date();
+const dataInizio = oggi.toISOString().split('T')[0];
 
-fetch(`https://api.football-data.org/v4/competitions/SA/matches?dateFrom=${oggi}&dateTo=${dataFine}`, requestOptions)
+// Data di fine +30 giorni
+const limiteData = new Date();
+limiteData.setDate(limiteData.getDate() + 10);
+const dataFine = limiteData.toISOString().split('T')[0];
+
+// Timestamp
+const dataCorrente = oggi.getTime();
+
+fetch(`https://api.football-data.org/v4/matches?dateFrom=${dataInizio}&dateTo=${dataFine}`, requestOptions)
   .then(response => {
     if (!response.ok) throw new Error(`Errore HTTP: ${response.status}`);
     return response.json(); 
   })
   .then(result => {
-    const adesso = new Date().getTime();
-    const matchFuturi = result.matches.filter(match => new Date(match.utcDate).getTime() > adesso);
+    
+    const matchFuturi = result.matches.filter(match => new Date(match.utcDate).getTime() > dataCorrente);
+    matchFuturi.sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+
+    console.log(result);
 
     partite = matchFuturi.map(match => {
       const quota1 = (Math.random() * (3.0 - 1.2) + 1.2).toFixed(2);
       const quotaX = (Math.random() * (4.5 - 2.8) + 2.8).toFixed(2);
       const quota2 = (Math.random() * (5.0 - 1.5) + 1.5).toFixed(2);
 
-      const opzioni = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+      totaleDisponibili++;
+
+      const opzioni = {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      };
       const dataFormattata = new Date(match.utcDate).toLocaleString('it-IT', opzioni);
 
       return {
         casa: match.homeTeam.name,
+        casaIcona: match.homeTeam.crest,
         trasferta: match.awayTeam.name,
+        trasfertaIcona: match.awayTeam.crest,
+        serie: match.competition.name,
         data: dataFormattata,
         dataOriginale: match.utcDate,
+        luogo: match.area.name,
         quote: {
           "1": parseFloat(quota1),
           "X": parseFloat(quotaX),
@@ -178,10 +233,13 @@ fetch(`https://api.football-data.org/v4/competitions/SA/matches?dateFrom=${oggi}
       };
     });
 
+    partiteDisponibili.innerHTML = totaleDisponibili;
+    caricamento.classList.add('d-none');
     mostraPartite();
     aggiornaInterfaccia();
   })
   .catch(error => {
+    caricamento.classList.add('d-none');
     console.log('Errore API:', error);
-    contenitorePartite.innerHTML = `<p style="color: crimson; text-align: center;">Nessuna partita in programma nei primi 7 giorni o errore di caricamento.</p>`;
+    contenitorePartite.innerHTML = `<p style="color: crimson; text-align: center;">Errore di caricamento o limite di richieste API superato. <br> ${error}</p>`;
   });

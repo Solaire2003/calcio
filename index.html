@@ -18,7 +18,7 @@
         
         <div class="bg-secondary p-3 rounded shadow text-white" style="max-height: 80vh; overflow-y: auto;">
           
-          <h4 class="text-warning border-bottom pb-2">📋 La Mia Schedina</h4>
+          <h4 class="text-warning border-bottom pb-2">📋 Schedina</h4>
           
           <div id="schedina-vuota" class="text-muted small py-3 text-center">
             Nessuna scommessa selezionata. Clicca sulle quote per aggiungere.
@@ -37,13 +37,13 @@
 
             <!-- Input Importo -->
             <div class="input-group input-group-sm mb-3">
-              <span class="input-group-text bg-dark text-white border-secondary">Puntata €</span>
+              <span class="input-group-text bg-dark text-white border-secondary">Importo €</span>
               <input type="number" id="input-importo" class="form-control bg-dark text-white border-secondary text-center fw-bold" value="2" min="1" oninput="calcolaVincita()">
             </div>
 
             <!-- Vincita Potenziale -->
             <div class="bg-dark p-2 rounded text-center border border-warning shadow-sm">
-              <span class="small text-muted d-block text-uppercase" style="font-size: 0.75rem;">Vincita Potenziale</span>
+              <span class="small text-info d-block text-uppercase" style="font-size: 0.75rem;">Vincita Potenziale</span>
               <span id="vincita-potenziale" class="fs-4 fw-bold text-warning">0.00 €</span>
             </div>
           </div>
@@ -53,9 +53,13 @@
       <!--Partite Disponibili -->
       <div class="col-12 col-lg-9">
         <div class="p-3 bg-dark border border-secondary rounded shadow">
-          <h4 class="mb-4 text-info text-center text-lg-start">⚽ Partite Disponibili</h4>
+          <h4 class="mb-4 text-info text-center text-lg-start">
+            ⚽ Partite: <span id="partite-disponibili" class="text-warning">0</span>
+          </h4>
+          <h4 id="caricamento">Caricamento...</h4>
+          <p>Vengono mostrate solo le partite da oggi fino a 10 giorni.</p>
           <div class="row g-3" id="contenitore-partite">
-            <!-- Popolato da JS -->
+
           </div>
         </div>
       </div>
